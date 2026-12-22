@@ -58,3 +58,6 @@
 
 -- Use macOS-style natural scrolling on both the mouse and touchpad.
 hl.config({ input = { natural_scroll = true, touchpad = { natural_scroll = true } } })
+
+-- Keep keyboard focus on the selected window when moving the pointer.
+hl.config({ input = { follow_mouse = 2, float_switch_override_focus = 0 } })

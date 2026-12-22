@@ -56,3 +56,19 @@ hl.config({
         gaps_out = 3, -- spacing around the screen edges (default 10)
     },
 })
+
+-- A focused maximized window should cover the other floating windows.
+hl.on("window.active", function(window)
+  if not window or not window.floating or window.fullscreen ~= 1 or not window.workspace then
+    return
+  end
+
+  local windows = hl.get_workspace_windows(tostring(window.workspace.id))
+  for i = #windows, 1, -1 do
+    local other = windows[i]
+    if other.address ~= window.address and other.mapped and not other.hidden
+        and other.floating and not other.pinned and other.allowed_over_fullscreen then
+      hl.dispatch(hl.dsp.window.alter_zorder({ window = other, mode = "bottom" }))
+    end
+  end
+end)
