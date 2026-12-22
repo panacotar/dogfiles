@@ -31,3 +31,68 @@
 -- Open Codex desktop instead of the default ChatGPT webapp.
 hl.unbind("SUPER + SHIFT + A")
 o.bind("SUPER + SHIFT + A", "Codex desktop", { launch = "codex-desktop" })
+
+hl.unbind("SUPER + F")
+hl.unbind("SUPER + ALT + F")
+o.bind("SUPER + F", "Maximize window", hl.dsp.window.fullscreen({ mode = "maximized" }))
+o.bind("SUPER + ALT + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+
+-- Keep the recent-window order fixed until Alt is released.
+do
+  local order
+  local selected
+
+  local function can_switch_to(window)
+    return window and window.mapped and not window.hidden
+  end
+
+  local function cycle_windows(step)
+    local active = hl.get_active_window()
+    if not order or not active or active.address ~= order[selected] then
+      local windows = {}
+      local active_workspace = active and active.workspace
+      for _, window in ipairs(hl.get_windows()) do
+        local workspace = window.workspace
+        if can_switch_to(window) and workspace
+            and (not workspace.special or (active_workspace and workspace.id == active_workspace.id)) then
+          windows[#windows + 1] = {
+            address = window.address,
+            rank = window.focus_history_id >= 0 and window.focus_history_id or math.huge,
+          }
+        end
+      end
+      table.sort(windows, function(a, b) return a.rank < b.rank end)
+
+      order = {}
+      selected = step > 0 and 0 or 1
+      for i, window in ipairs(windows) do
+        order[i] = window.address
+        if active and active.address == window.address then
+          selected = i
+        end
+      end
+    end
+
+    for offset = 1, #order do
+      local index = (selected - 1 + step * offset) % #order + 1
+      local target = hl.get_window("address:" .. order[index])
+      if can_switch_to(target) then
+        selected = index
+        hl.dispatch(hl.dsp.focus({ window = target }))
+        hl.dispatch(hl.dsp.window.bring_to_top())
+        return
+      end
+    end
+  end
+
+  local function end_cycle()
+    order = nil
+  end
+
+  o.rebind("ALT + TAB", "Cycle recent windows", function() cycle_windows(1) end)
+  o.rebind("ALT + SHIFT + TAB", "Cycle recent windows backward", function() cycle_windows(-1) end)
+  -- Observe release even after Tab or Shift has been pressed, without consuming Alt.
+  local release = { release = true, transparent = true, ignore_mods = true, non_consuming = true }
+  hl.bind("ALT + Alt_L", end_cycle, release)
+  hl.bind("ALT + Alt_R", end_cycle, release)
+end
