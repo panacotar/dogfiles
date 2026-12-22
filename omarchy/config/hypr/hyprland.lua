@@ -25,5 +25,63 @@ require("hypr.autostart")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- Keep the existing floating window maximized when a new one opens.
+do
+  local maximized_on_open = {}
+
+  hl.on("window.open_early", function(window)
+    local workspace = window.workspace
+    local maximized = workspace and workspace.fullscreen_window
+    if maximized and maximized.address ~= window.address and maximized.floating and maximized.fullscreen == 1 then
+      maximized_on_open[window.address] = maximized.address
+    end
+  end)
+
+  local function restore_maximized(window, address)
+    local workspace = window and window.workspace
+    local maximized = hl.get_window("address:" .. address)
+    if not workspace or workspace.has_fullscreen or not maximized or not maximized.mapped
+        or not maximized.floating or maximized.fullscreen ~= 0
+        or not maximized.workspace or maximized.workspace.id ~= workspace.id then
+      return
+    end
+
+    local opened_with_focus = window.active and window.floating
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = maximized }))
+    if opened_with_focus then
+      hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
+      if not window.active then
+        hl.dispatch(hl.dsp.focus({ window = window }))
+      end
+    end
+  end
+
+  -- Run after Omarchy's default handler, which unmaximizes the existing window.
+  hl.on("window.open", function(window)
+    local address = maximized_on_open[window.address]
+    maximized_on_open[window.address] = nil
+    if not address or not window.workspace then
+      return
+    end
+
+    if not window.workspace.has_fullscreen then
+      restore_maximized(window, address)
+      return
+    end
+
+    -- A second window from the same app may inherit maximized mode.
+    local previous = hl.get_window("address:" .. address)
+    if window.fullscreen == 1 and previous and window.class == previous.class
+        and o.has_tag(window, "omarchy-floating-workspace") then
+      local new_window = "address:" .. window.address
+      hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = window }))
+      -- Let Omarchy float and place the new window after it leaves maximized mode.
+      hl.timer(function()
+        restore_maximized(hl.get_window(new_window), address)
+      end, { type = "oneshot", timeout = 1 })
+    end
+  end)
+end
+
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })

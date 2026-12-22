@@ -28,8 +28,19 @@ This applies the Lupine palette and sets the system color preference to light.
 
 Generated colors/backgrounds under `~/.local/state/omarchy/current` are not
 tracked. Terminal configs retain their references to those generated files.
-No custom themes or plugins were present when this snapshot was made.
 Bundled invitation hooks and sample hooks are intentionally excluded.
+
+## Custom shell plugins
+
+The full bootstrap restores the manually added Git plugins in [plugins.txt](plugins.txt)
+to `~/.config/omarchy/plugins/` at the recorded commits when they are missing.
+The list includes macOS Style Dock (`macos.dock`). Its enabled state and the
+bar layout are stored in [shell.json](config/omarchy/shell.json).
+
+To keep a new Git plugin, add its manifest ID, HTTPS repository URL, and full
+commit SHA to `plugins.txt`. Use `omarchy plugin list` to see the installed IDs
+and `git -C ~/.config/omarchy/plugins/<id> rev-parse HEAD` to get its installed
+revision. Include any resulting `shell.json` changes when committing.
 
 ## Undo installation
 

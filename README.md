@@ -25,7 +25,7 @@ sudo apt-get update && sudo apt-get install -y curl ca-certificates
 - On all supported platforms, installs Oh My Zsh and its plugins, then makes Zsh the login shell.
 - Loads the GitHub SSH key into a shared agent, including on reruns with an existing key. Zsh reuses that agent and loads missing keys on terminal startup; encrypted keys need unlocking once per agent session.
 - Installs TPM and tmux plugins; links configs with backups and safe reruns.
-- On Omarchy, applies desktop/terminal configs with personal `conf/` configs taking priority.
+- On Omarchy, restores pinned shell plugins and applies desktop/terminal configs with personal `conf/` configs taking priority.
 
 If macOS opens the command-line tools installer, finish it and rerun bootstrap.
 Bootstrap updates the active/default tmux server so new panes and windows use Zsh.
@@ -41,8 +41,9 @@ Use `npm exec` or an explicit `./bin/COMMAND` for project tools. Alacritty allow
 OSC52 clipboard writes, but blocks clipboard reads by terminal applications.
 
 Code installed outside native package managers uses fixed commits in
-`scripts/sources.sh` and `conf/tmux.conf`. The standalone bootstrap keeps its
-Homebrew installer pin/checksum and Lazygit/csvlens versions/checksums near its package lists.
+`scripts/sources.sh`, `conf/tmux.conf`, and `omarchy/plugins.txt`. The standalone
+bootstrap keeps its Homebrew installer pin/checksum and Lazygit/csvlens
+versions/checksums near its package lists.
 For csvlens, bootstrap uses Homebrew on macOS and Pacman on Omarchy. On Debian-family
 systems it preserves an existing command, then prefers APT when available; otherwise
 it installs the pinned v0.15.1 binary with SHA-256 verification (x86_64 musl or ARM64 GNU).
@@ -153,6 +154,7 @@ hyprctl configerrors
 
 - Add `--include-monitors` to restore monitor settings; they are skipped by default.
 - Add new settings under `omarchy/config/` and list them in `omarchy/files.txt`.
+- Use the full `bash bootstrap.sh` on a new Omarchy machine to restore the Git plugins in [omarchy/plugins.txt](omarchy/plugins.txt). The config-only commands above apply the saved shell settings.
 - See the [restore guide](omarchy/RESTORE.md) for version requirements, themes, and undo steps.
 
 ## Development checks

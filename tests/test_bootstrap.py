@@ -236,7 +236,7 @@ class BootstrapTest(unittest.TestCase):
                         'apt-get', 'dpkg-query', 'curl', 'jq', 'sha256sum', 'shasum', 'install', 'grep', 'zsh',
                         'tldr', 'lazygit', 'csvlens', 'tmux', 'gpg', 'tig', 'tree', 'htop',
                         'sqlite3', 'exiftool', 'pkg-config', 'gh', 'chsh', 'wget',
-                        'defaults', 'osascript', 'gem', 'go', 'tic'):
+                        'defaults', 'osascript', 'gem', 'go', 'tic', 'flock'):
             (self.bin / command).symlink_to(dispatcher)
         tarball = self.work / 'lazygit.tar.gz'
         with tarfile.open(tarball, 'w:gz') as archive:
@@ -354,6 +354,8 @@ class BootstrapTest(unittest.TestCase):
             self.assertIn('pending', result.stdout)
             self.assertIn('Would generate', result.stdout)
             self.assertIn('Would install TPM', result.stdout)
+            self.assertEqual('Would restore missing Omarchy shell plugins' in result.stdout,
+                             platform == 'omarchy')
         self.assertEqual(snapshot(self.home), before)
         self.assert_no_mutations()
 
@@ -619,6 +621,12 @@ setup_login_shell
         self.assertTrue((self.home / '.oh-my-zsh/oh-my-zsh.sh').is_file())
         for plugin in ('zsh-autosuggestions', 'zsh-syntax-highlighting'):
             self.assertTrue((self.home / '.oh-my-zsh/custom/plugins' / plugin / '.git').is_dir())
+        dock = self.home / '.config/omarchy/plugins/macos.dock'
+        self.assertTrue((dock / '.git').is_dir())
+        manifest = (self.template / 'omarchy/plugins.txt').read_text().splitlines()
+        _, url, revision = next(line.split() for line in manifest if line.startswith('macos.dock '))
+        self.assertEqual((dock / '.mock-url').read_text(), url)
+        self.assertEqual((dock / '.mock-revision').read_text(), revision)
         calls = self.calls()
         syntax = ['zsh', ['-n', str(self.home / '.zshrc')]]
         startup = ['zsh', ['-ic', 'exit']]

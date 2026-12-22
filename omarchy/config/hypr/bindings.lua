@@ -89,10 +89,14 @@ do
     order = nil
   end
 
-  o.rebind("ALT + TAB", "Cycle recent windows", function() cycle_windows(1) end)
-  o.rebind("ALT + SHIFT + TAB", "Cycle recent windows backward", function() cycle_windows(-1) end)
+  o.rebind("ALT + GRAVE", "Cycle recent windows", function() cycle_windows(1) end)
+  o.rebind("ALT + SHIFT + GRAVE", "Cycle recent windows backward", function() cycle_windows(-1) end)
   -- Observe release even after Tab or Shift has been pressed, without consuming Alt.
   local release = { release = true, transparent = true, ignore_mods = true, non_consuming = true }
   hl.bind("ALT + Alt_L", end_cycle, release)
   hl.bind("ALT + Alt_R", end_cycle, release)
 end
+
+-- Use Alt+Tab for the macOS Style Dock app switcher.
+o.rebind("ALT + TAB", "Dock app switcher", "omarchy-shell -q macos.dock altTabNext")
+o.rebind("ALT + SHIFT + TAB", "Dock app switcher backward", "omarchy-shell -q macos.dock altTabPrev")

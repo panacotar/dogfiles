@@ -1,0 +1,2 @@
+# Manually added Git plugins. List each plugin ID, HTTPS URL, and commit.
+macos.dock https://github.com/ifubaraboye/omarchy-dock.git 4b977e6ede253f993784594443e7fd039257615b

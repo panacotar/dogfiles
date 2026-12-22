@@ -21,7 +21,7 @@
 #  7. On all platforms, install Oh My Zsh while keeping .zshrc, plus autosuggestions
 #     and syntax highlighting. On all platforms, install TPM and the tmux plugins
 #     declared in conf/tmux.conf at fixed commits, preserving existing checkouts.
-#     Source pins are in scripts/sources.sh; tmux pins are in conf/tmux.conf.
+#     On Omarchy, also restore shell plugins from the pins in omarchy/plugins.txt.
 #  8. Validate conf/*.links manifests and config destinations, back up conflicts
 #     under the XDG state directory, and create symlinks for Git/Vim/tmux plus
 #     personal shell/application configs. Leave correct links untouched.
@@ -515,11 +515,32 @@ link_configs() {
   fi
 }
 
+setup_omarchy_plugins() {
+  # Omarchy's plugin registry uses this path even when XDG_CONFIG_HOME is set.
+  local plugin_dir="$HOME/.config/omarchy/plugins"
+  local id url revision extra
+  mkdir -p -- "$plugin_dir"
+  # Serialize pinned installs so two runs cannot move a checkout into each other.
+  {
+    flock --exclusive 9
+    while read -r id url revision extra || [[ -n "$id" ]]; do
+      [[ -z "$id" || "$id" == \#* ]] && continue
+      [[ "$id" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "$id" != *..* &&
+        "$url" == https://* && "$revision" =~ ^[0-9a-f]{40}$ && -z "$extra" ]] ||
+        die "Invalid plugin entry in omarchy/plugins.txt: $id"
+      clone_pinned "$url" "$plugin_dir/$id" "$revision"
+    done < "$repo_dir/omarchy/plugins.txt"
+  } 9<"$plugin_dir"
+}
+
 setup_plugins() {
   trumpet 'Installing shell and tmux plugins...'
   if "$dry_run"; then
     say 'Would install TPM and the tmux plugins configured in tmux.conf at pinned commits (preserving existing checkouts).'
     say 'Would install Oh My Zsh, zsh-autosuggestions and zsh-syntax-highlighting at pinned commits if missing.'
+    if [[ "$platform" == omarchy ]]; then
+      say 'Would restore missing Omarchy shell plugins at the pins in omarchy/plugins.txt.'
+    fi
     return
   fi
   source "$repo_dir/scripts/sources.sh"
@@ -554,6 +575,7 @@ setup_plugins() {
     [[ "$entry" == *'#'* && "$revision" =~ ^[0-9a-f]{40}$ ]] || die "Missing commit pin for tmux plugin: $plugin"
     clone_pinned "https://github.com/$plugin.git" "$HOME/.tmux/plugins/${plugin##*/}" "$revision"
   done < <(sed -n "s/^set -g @plugin '\([^']*\)'.*/\1/p" "$repo_dir/conf/tmux.conf")
+  if [[ "$platform" == omarchy ]]; then setup_omarchy_plugins; fi
 }
 
 setup_login_shell() {
