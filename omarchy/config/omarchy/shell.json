@@ -2,11 +2,11 @@
   "version": 1,
   "idle": {
     "screensaver": 600,
-    "lock": 900
+    "lock": 700
   },
   "bar": {
     "position": "top",
-    "transparent": false,
+    "transparent": true,
     "centerAnchor": "omarchy.clock",
     "layout": {
       "left": [
@@ -28,6 +28,9 @@
           "verticalFormat": "HH\n—\nmm"
         },
         {
+          "id": "omarchy.elsewhen"
+        },
+        {
           "id": "omarchy.keyboard-layout"
         },
         {
@@ -35,6 +38,10 @@
         },
         {
           "id": "omarchy.system-update"
+        },
+        {
+          "id": "ignibyte.stay-awake-sessions",
+          "defaultScope": "sleep"
         }
       ],
       "right": [

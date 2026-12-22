@@ -34,8 +34,9 @@ Bundled invitation hooks and sample hooks are intentionally excluded.
 
 The full bootstrap restores the manually added Git plugins in [plugins.txt](plugins.txt)
 to `~/.config/omarchy/plugins/` at the recorded commits when they are missing.
-The list includes macOS Style Dock (`macos.dock`). Its enabled state and the
-bar layout are stored in [shell.json](config/omarchy/shell.json).
+The list includes macOS Style Dock (`macos.dock`) and Stay Awake Sessions
+(`ignibyte.stay-awake-sessions`). Their enablement and the bar layout are stored
+in [shell.json](config/omarchy/shell.json).
 
 To keep a new Git plugin, add its manifest ID, HTTPS repository URL, and full
 commit SHA to `plugins.txt`. Use `omarchy plugin list` to see the installed IDs
@@ -49,3 +50,47 @@ its installed symbolic link and move the corresponding original file or link
 from that backup directory back to the same path under `~/.config`. If there
 was no original file, just remove the installed link. Back up any later edits
 before undoing. Reload Hyprland and check its configuration errors afterward.
+
+## Floating workspaces
+
+The installer copies `omarchy/state/omarchy/workspace-layouts/default.lua` to
+`${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts/default.lua`
+when no default exists. Omarchy loads this regular state file at login and on
+config reload, making floating the default for workspaces without an override.
+Rerunning the installer preserves any later choice made in Appearance > Workspace
+Layout. Super + L cycles the current workspace's mode and saves its override.
+
+`general.layout` in `hypr/looknfeel.lua` stays `dwindle`: Hyprland silently falls
+back to dwindle for `"floating"`. Floating must use `o.workspace_mode` instead.
+The mode floats windows and enables Omarchy's titlebars. To check persistence,
+run `hyprctl reload`, `hyprctl configerrors`, and
+`omarchy hyprland workspace layout current`. A floating workspace still reports
+`tiledLayout: dwindle` through Hyprland; inspect window `floating` flags or use
+Omarchy's mode command instead.
+
+## Hot corners
+
+Pause the pointer in the bottom-left corner of any display for one second to
+turn off all displays. This does not immediately lock or suspend the laptop.
+Move the pointer or press a key to wake the displays. Normal idle locking still
+applies; use Stay Awake Sessions in `sleep` scope to prevent suspension while
+seeding. The hot corner itself does not create or extend a sleep inhibitor.
+
+Settings live in `omarchy/config/hypr/hotcorners.lua`, linked by the installer
+into `~/.config/hypr/hotcorners.lua` and loaded by `hyprland.lua`. Its settings
+table controls `enabled`, `interval_ms` (250), `dwell_ms` (1000), `size` (5 logical
+pixels), and `corners`. Set any of `top_left`, `top_right`, `bottom_left`, or
+`bottom_right` to `"display_off"`, or `false` to leave it inactive. To disable all
+hot corners, set `enabled = false` and reload Hyprland.
+
+Cursor checks run inside Hyprland four times per second without launching
+processes. Sampling can add up to 250 ms to activation time and cannot detect
+excursions that happen entirely between checks. Each visit fires once; leave
+the active corner before using it again. Loading/reloading while the pointer
+is already in the corner also requires leaving first. Monitor geometry is read
+live, including scaling, rotation, and layout changes.
+
+After changing settings, run `hyprctl reload` and `hyprctl configerrors`.
+Run the offline behavior checks with `lua tests/test_hotcorners.lua` from the
+repository root. To remove the feature, remove the hot-corner `require` from
+`hyprland.lua`, remove its manifest entry and installed module link, and reload.

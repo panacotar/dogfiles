@@ -54,6 +54,9 @@ hl.config({
     general = {
         gaps_in = 2, -- spacing between tiles (default 5)
         gaps_out = 3, -- spacing around the screen edges (default 10)
+        -- Floating is an Omarchy workspace mode, not a Hyprland tiled layout.
+        -- The installer seeds its persistent default under XDG_STATE_HOME.
+        layout = "dwindle",
     },
 })
 
@@ -72,3 +75,8 @@ hl.on("window.active", function(window)
     end
   end
 end)
+
+-- Opt another application in to Omarchy's standard transparency.
+-- Find its class with: hyprctl clients
+-- o.transparent_window("my-app")
+-- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.

@@ -100,3 +100,30 @@ end
 -- Use Alt+Tab for the macOS Style Dock app switcher.
 o.rebind("ALT + TAB", "Dock app switcher", "omarchy-shell -q macos.dock altTabNext")
 o.rebind("ALT + SHIFT + TAB", "Dock app switcher backward", "omarchy-shell -q macos.dock altTabPrev")
+
+-- Older Omarchy releases need explicit current-monitor workspace bindings.
+if not o.workspaces then
+  for workspace = 1, 10 do
+    local key = "SUPER + code:" .. tostring(workspace + 9)
+    o.rebind(key, "Switch to workspace " .. workspace .. " on current monitor",
+      hl.dsp.focus({ workspace = tostring(workspace), on_current_monitor = true }))
+  end
+
+  for _, binding in ipairs({
+    { "SUPER + TAB", "e+1", "Next workspace on current monitor" },
+    { "SUPER + SHIFT + TAB", "e-1", "Previous workspace on current monitor" },
+    { "SUPER + CTRL + TAB", "previous", "Former workspace on current monitor" },
+    { "SUPER + mouse_down", "e+1", "Scroll workspace forward on current monitor" },
+    { "SUPER + mouse_up", "e-1", "Scroll workspace backward on current monitor" },
+  }) do
+    o.rebind(binding[1], binding[3],
+      hl.dsp.focus({ workspace = binding[2], on_current_monitor = true }))
+  end
+end
+
+-- Dictation keys from before Alt + Space and Right Alt became the defaults.
+-- Remove these lines to give the keys back to applications.
+if o.dictation_installed and o.dictation_installed() then
+  o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+end
