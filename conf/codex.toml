@@ -89,3 +89,11 @@ trust_level = "trusted"
 
 [projects."/Users/darius/code/darius/vc-docs"]
 trust_level = "trusted"
+
+[projects."/home/darius/code/darius/vc-docs"]
+trust_level = "trusted"
+
+[hooks.state]
+
+[hooks.state."/home/darius/.codex/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:3162236a2e66f6ecb8769c3a3dea983748322435225120455c311f8c9fea9e11"

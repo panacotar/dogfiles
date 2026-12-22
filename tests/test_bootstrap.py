@@ -964,6 +964,7 @@ install_packages
             'Verifying common CLI commands...',
             'Setup preview complete',
         ]
+        self.assertNotIn('✓  SUCCESS', result.stdout)
         locations = [result.stdout.index(stage) for stage in stages]
         self.assertEqual(locations, sorted(locations))
         self.assertIn('DRY RUN: no changes will be made.', result.stdout)
@@ -980,7 +981,7 @@ install_packages
         self.assertNotIn('SHARED:Installing common CLI tools...', result.stdout)
         self.assertIn('SHARED:Installing shell and tmux plugins...', result.stdout)
         self.assertIn('SHARED:Linking configuration files...', result.stdout)
-        self.assertIn('SHARED:Dogfiles setup complete', result.stdout)
+        self.assertIn('✓  SUCCESS   Dogfiles setup complete', result.stdout)
 
     def test_shared_announcements_work_without_terminal_capabilities(self):
         result = self.run_script('source "$TEMPLATE/scripts/output.sh"\n'

@@ -97,6 +97,13 @@ have() { command -v "$1" >/dev/null 2>&1; }
 # without fetching helpers, including during dry-run; use shared styling once local.
 trumpet() { printf '\n#################################\n %s \n#################################\n' "$1"; }
 progress_comm() { printf '\n-----> %s\n' "$1"; }
+setup_success() {
+  printf '%s\n' '' \
+    "${BOLD:-}${GREEN:-}╭────────────────────────────────────────╮" \
+    '│  ✓  SUCCESS   Dogfiles setup complete  │' \
+    "╰────────────────────────────────────────╯${NORMAL:-}" ''
+}
+
 load_output_helpers() {
   local checkout=$1
   if [[ -f "$checkout/scripts/output.sh" ]]; then
@@ -667,7 +674,7 @@ main() {
       verify_tools
     fi
   fi
-  if "$dry_run"; then trumpet 'Setup preview complete'; else trumpet 'Dogfiles setup complete'; fi
+  if "$dry_run"; then trumpet 'Setup preview complete'; else setup_success; fi
   say "Finished. Checkout: $repo_dir"
   if ! "$dry_run"; then
     if "$new_ssh_key"; then say 'Manual step: register the printed public key on GitHub, then test: ssh -T git@github.com'; fi
