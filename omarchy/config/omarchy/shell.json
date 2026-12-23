@@ -1,7 +1,7 @@
 {
   "version": 1,
   "idle": {
-    "screensaver": 600,
+    "screensaver": 0,
     "lock": 700
   },
   "bar": {
