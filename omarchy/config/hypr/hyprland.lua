@@ -26,6 +26,14 @@ require("hypr.hotcorners")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- Use clear transparency for eligible apps and windows toggled transparent.
+if not package.loaded["window-opaque"] and not package.loaded["window-glassy"] then
+  o.window({ tag = "transparent-window" }, {
+    opacity = "1 override 1 override",
+    no_blur = true,
+  })
+end
+
 -- Keep the existing floating window maximized when a new one opens.
 do
   local maximized_on_open = {}
