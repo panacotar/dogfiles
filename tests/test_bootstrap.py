@@ -623,12 +623,13 @@ setup_login_shell
         self.assertTrue((self.home / '.oh-my-zsh/oh-my-zsh.sh').is_file())
         for plugin in ('zsh-autosuggestions', 'zsh-syntax-highlighting'):
             self.assertTrue((self.home / '.oh-my-zsh/custom/plugins' / plugin / '.git').is_dir())
-        dock = self.home / '.config/omarchy/plugins/macos.dock'
-        self.assertTrue((dock / '.git').is_dir())
+        plugin_id = 'ignibyte.stay-awake-sessions'
+        plugin_dir = self.home / '.config/omarchy/plugins' / plugin_id
+        self.assertTrue((plugin_dir / '.git').is_dir())
         manifest = (self.template / 'omarchy/plugins.txt').read_text().splitlines()
-        _, url, revision = next(line.split() for line in manifest if line.startswith('macos.dock '))
-        self.assertEqual((dock / '.mock-url').read_text(), url)
-        self.assertEqual((dock / '.mock-revision').read_text(), revision)
+        _, url, revision = next(line.split() for line in manifest if line.startswith(plugin_id + ' '))
+        self.assertEqual((plugin_dir / '.mock-url').read_text(), url)
+        self.assertEqual((plugin_dir / '.mock-revision').read_text(), revision)
         calls = self.calls()
         syntax = ['zsh', ['-n', str(self.home / '.zshrc')]]
         startup = ['zsh', ['-ic', 'exit']]

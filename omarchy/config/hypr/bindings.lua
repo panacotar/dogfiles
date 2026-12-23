@@ -97,10 +97,6 @@ do
   hl.bind("ALT + Alt_R", end_cycle, release)
 end
 
--- Use Alt+Tab for the macOS Style Dock app switcher.
-o.rebind("ALT + TAB", "Dock app switcher", "omarchy-shell -q macos.dock altTabNext")
-o.rebind("ALT + SHIFT + TAB", "Dock app switcher backward", "omarchy-shell -q macos.dock altTabPrev")
-
 -- Older Omarchy releases need explicit current-monitor workspace bindings.
 if not o.workspaces then
   for workspace = 1, 10 do
@@ -119,6 +115,21 @@ if not o.workspaces then
     o.rebind(binding[1], binding[3],
       hl.dsp.focus({ workspace = binding[2], on_current_monitor = true }))
   end
+end
+
+-- Use the visual switcher when its Omarchy plugin is installed.
+local paths = require("default.hypr.paths")
+local switcher = io.open(paths.config_home .. "/omarchy/plugins/vbrosseau.alttab/manifest.json", "r")
+if switcher then
+  switcher:close()
+  o.rebind("ALT + TAB", "Alt-Tab switcher", hl.dsp.global("omarchy-alttab:next"), { repeating = true })
+  o.rebind("ALT + SHIFT + TAB", "Alt-Tab switcher (reverse)", hl.dsp.global("omarchy-alttab:prev"), { repeating = true })
+
+  hl.define_submap("alttab", function()
+    hl.bind("ESCAPE", hl.dsp.submap("reset"), { non_consuming = true, ignore_mods = true })
+  end)
+
+  hl.layer_rule({ match = { namespace = "omarchy-alttab" }, no_anim = true })
 end
 
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.

@@ -34,8 +34,9 @@ Bundled invitation hooks and sample hooks are intentionally excluded.
 
 The full bootstrap restores the manually added Git plugins in [plugins.txt](plugins.txt)
 to `~/.config/omarchy/plugins/` at the recorded commits when they are missing.
-The list includes macOS Style Dock (`macos.dock`) and Stay Awake Sessions
-(`ignibyte.stay-awake-sessions`). Their enablement and the bar layout are stored
+The list includes Stay Awake Sessions (`ignibyte.stay-awake-sessions`) and Alt+Tab
+(`vbrosseau.alttab`).
+Plugin enablement and the bar layout are stored
 in [shell.json](config/omarchy/shell.json).
 
 To keep a new Git plugin, add its manifest ID, HTTPS repository URL, and full

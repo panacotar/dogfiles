@@ -89,16 +89,13 @@
     },
     "position": "top"
   },
-  "dock": {
-    "visibility": "off"
-  },
   "idle": {
     "lock": 700,
     "screensaver": 600
   },
   "plugins": [
     {
-      "id": "macos.dock"
+      "id": "vbrosseau.alttab"
     }
   ],
   "version": 1
