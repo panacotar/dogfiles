@@ -26,6 +26,13 @@ require("hypr.hotcorners")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- Blank the displays when Omarchy starts its screensaver.
+hl.on("layer.opened", function(layer)
+  if layer.namespace == "org.omarchy.screensaver" then
+    hl.dispatch(hl.dsp.dpms({ action = "disable" }))
+  end
+end)
+
 -- Use clear transparency for eligible apps and windows toggled transparent.
 if not package.loaded["window-opaque"] and not package.loaded["window-glassy"] then
   o.window({ tag = "transparent-window" }, {
