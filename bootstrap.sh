@@ -59,16 +59,16 @@ readonly -a DEBIAN_X11_PACKAGES=(
   xclip
 )
 readonly -a OMARCHY_PACKAGES=(
-  lazygit sqlite perl-image-exiftool pkgconf github-cli openssh csvlens net-tools
+  sqlite perl-image-exiftool pkgconf github-cli openssh csvlens net-tools
 )
 
 # Pins needed before a checkout exists. Other source pins: scripts/sources.sh
 # and conf/tmux.conf. Refresh versions and hashes together after review.
 readonly HOMEBREW_INSTALL_REVISION=85d1a3fc80d8a63932f632aca8f787de11d14a64
 readonly HOMEBREW_INSTALL_SHA256=5f333bbe53bc490e51e7ccb1df8779b3dd6ee73a1a7379efda216edb08ccb148
-readonly LAZYGIT_VERSION=v0.66.2
-readonly LAZYGIT_ARM64_SHA256=79a3161eeb642f0473e23db6341f7baabd4a5933e921a9c1167c5d5c765c41a4
-readonly LAZYGIT_X86_64_SHA256=158efc9ddfa1241fab5fb3526bb442c8dc6c4b1904d73213b9e4e93e03c52034
+readonly LAZYGIT_VERSION=v0.68.0
+readonly LAZYGIT_ARM64_SHA256=13b33efd07da18bb72728c794aafbcd5a5f6dd21ad427a235e4edf161660ccce
+readonly LAZYGIT_X86_64_SHA256=a6d8b2b1e193f5a51cd69d7f33009d38842e57740a38099deb0a2865cd7c58a4
 readonly CSVLENS_VERSION=v0.15.1
 readonly CSVLENS_ARM64_SHA256=7671466036ebc22b1b9b958890a638fd21a06452137fb9ca1321448e5afea7ad
 readonly CSVLENS_X86_64_SHA256=ab086b420e453618fd1544eb4e09cc98279e8570b739725592feb241cd1bef4b
@@ -201,7 +201,17 @@ package_list() {
 }
 
 install_lazygit_binary() {
-  if have lazygit; then return; fi
+  local target="$HOME/.local/bin/lazygit"
+  if [[ $platform == omarchy ]]; then
+    export PATH="$HOME/.local/bin:$PATH"
+    if [[ -e $target || -L $target ]]; then
+      [[ ! -L $target && -f $target && -x $target ]] && "$target" --version >/dev/null ||
+        die "Check existing Lazygit at $target before migrating."
+      return
+    fi
+  elif have lazygit; then
+    return
+  fi
   progress_comm 'Installing Lazygit from a checksum-verified release...'
   local arch asset url expected actual
   case "$(uname -m)" in
@@ -216,7 +226,13 @@ install_lazygit_binary() {
   actual=$(sha256sum "$temp_dir/$asset")
   [[ "${actual%% *}" == "$expected" ]] || die 'Lazygit checksum verification failed.'
   tar -xzf "$temp_dir/$asset" -C "$temp_dir" lazygit
-  as_root install -m 0755 "$temp_dir/lazygit" /usr/local/bin/lazygit
+  if [[ $platform == omarchy ]]; then
+    mkdir -p "$HOME/.local/bin"
+    install -m 0755 "$temp_dir/lazygit" "$target"
+    "$target" --version >/dev/null
+  else
+    as_root install -m 0755 "$temp_dir/lazygit" /usr/local/bin/lazygit
+  fi
   rm -rf -- "$temp_dir"
   temp_dir=
 }
@@ -249,7 +265,7 @@ install_packages() {
     case "$platform" in
       macos) say 'Would check Apple command-line tools; install Homebrew if missing, then missing formulae.' ;;
       debian) say 'Would refresh APT metadata, install missing packages, Lazygit and csvlens (APT when available; otherwise checksum-verified upstream binaries).' ;;
-      omarchy) say 'Would install missing packages with pacman -S --needed (no database refresh).' ;;
+      omarchy) say 'Would install missing packages with pacman -S --needed (no database refresh). Would ensure a user-local Lazygit release and remove the pacman copy if installed.' ;;
     esac
     say 'Would update the tldr cache.'
     return
@@ -319,7 +335,12 @@ install_packages() {
       fi ;;
     omarchy)
       progress_comm 'Installing missing Pacman packages without refreshing the database...'
-      as_root pacman -S --needed --noconfirm "${packages[@]}" ;;
+      as_root pacman -S --needed --noconfirm "${packages[@]}"
+      install_lazygit_binary
+      if pacman -Q lazygit >/dev/null 2>&1; then
+        progress_comm 'Removing the pacman copy of Lazygit...'
+        as_root pacman -R --noconfirm lazygit
+      fi ;;
   esac
   progress_comm 'Updating the tldr cache...'
   if ! tldr --update; then say 'Warning: tldr cache update failed; retry with tldr --update.'; fi

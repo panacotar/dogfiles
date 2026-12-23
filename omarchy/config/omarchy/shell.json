@@ -1,34 +1,19 @@
 {
-  "version": 1,
-  "idle": {
-    "screensaver": 600,
-    "lock": 700
-  },
   "bar": {
-    "position": "top",
-    "transparent": true,
+    "background": "none",
     "centerAnchor": "omarchy.clock",
     "layout": {
-      "left": [
-        {
-          "id": "omarchy.menu"
-        },
-        {
-          "id": "omarchy.workspaces"
-        }
-      ],
       "center": [
         {
           "id": "omarchy.indicators"
         },
         {
-          "id": "omarchy.clock",
           "format": "ddd d MMM HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
           "verticalFormat": "HH\n—\nmm"
         },
         {
-          "id": "omarchy.elsewhen",
           "cities": [
             {
               "name": "Berlin",
@@ -50,7 +35,8 @@
               "name": "New York",
               "zone": "America/New_York"
             }
-          ]
+          ],
+          "id": "omarchy.elsewhen"
         },
         {
           "id": "omarchy.keyboard-layout"
@@ -62,8 +48,18 @@
           "id": "omarchy.system-update"
         },
         {
-          "id": "ignibyte.stay-awake-sessions",
-          "defaultScope": "sleep"
+          "defaultScope": "sleep",
+          "id": "ignibyte.stay-awake-sessions"
+        }
+      ],
+      "centerBegin": [],
+      "centerEnd": [],
+      "left": [
+        {
+          "id": "omarchy.menu"
+        },
+        {
+          "id": "omarchy.workspaces"
         }
       ],
       "right": [
@@ -89,14 +85,21 @@
           "id": "omarchy.power"
         }
       ],
-      "centerBegin": [],
-      "centerEnd": [],
       "tray": []
-    }
+    },
+    "position": "top"
+  },
+  "dock": {
+    "visibility": "off"
+  },
+  "idle": {
+    "lock": 700,
+    "screensaver": 600
   },
   "plugins": [
     {
       "id": "macos.dock"
     }
-  ]
+  ],
+  "version": 1
 }

@@ -45,6 +45,9 @@ Code installed outside native package managers uses fixed commits in
 `scripts/sources.sh`, `conf/tmux.conf`, and `omarchy/plugins.txt`. The standalone
 bootstrap keeps its Homebrew installer pin/checksum and Lazygit/csvlens
 versions/checksums near its package lists.
+On Omarchy, bootstrap installs a checksum-verified [Lazygit release](https://github.com/jesseduffield/lazygit#binary-releases)
+in `~/.local/bin` so Lazygit can update itself. Reruns preserve a working local
+binary. Once it runs, bootstrap removes the system-wide pacman package if present.
 For csvlens, bootstrap uses Homebrew on macOS and Pacman on Omarchy. On Debian-family
 systems it preserves an existing command, then prefers APT when available; otherwise
 it installs the pinned v0.15.1 binary with SHA-256 verification (x86_64 musl or ARM64 GNU).
