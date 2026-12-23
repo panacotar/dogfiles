@@ -4,18 +4,14 @@
 curl -fsSL https://raw.githubusercontent.com/panacotar/dogfiles/master/bootstrap.sh | bash
 ```
 
-Preview without making changes:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/panacotar/dogfiles/master/bootstrap.sh | bash -s -- --dry-run
-```
+Preview without making changes by appending `-s -- --dry-run`. Use `wget -O- ` if curl is missing.
 
 Run as your normal user in an interactive terminal. The URLs require the script on `master`.
-Missing curl on Debian/Mint? Run first:
 
-```bash
-sudo apt-get update && sudo apt-get install -y curl ca-certificates
-```
+If neither downloader is installed, install `curl` for your system, then run the first command above.
+
+- **Omarchy (Arch Linux)** — `sudo pacman -S --needed curl ca-certificates`
+- **Debian, Ubuntu, or Linux Mint** — `sudo apt-get update && sudo apt-get install -y curl ca-certificates`
 
 ### What it sets up
 
