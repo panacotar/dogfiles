@@ -9,8 +9,10 @@ alias speedtest="wget -O /dev/null http://speedtest.wdc01.softlayer.com/download
 # Quickly serve the current directory as HTTP
 alias serve-dir='ruby -run -e httpd . -p 8000'  # Or python -m SimpleHTTPServer :)
 
-# Open my notes
-alias sav='xdg-open ~/Desktop/sav.md'
+if [[ "$(uname -s)" == Linux ]]; then
+  alias open='xdg-open'
+fi
+
 ## Without the line numbers
 alias not='vim "+set nonu" ~/Desktop/sav.md'
 
@@ -25,9 +27,6 @@ alias cur='cursor .'
 
 # Git - Initialize a pull request from the current branch to main/master
 alias greq='gh pr create -fw -a @me'
-
-# Opens file in xdg (notepad)
-alias gimme='xdg-open'
 
 # Pass a hash to identifier
 alias hid='f(){ curl "https://hashes.com/en/api/identifier?hash=$1";  unset -f f; }; f'
@@ -66,7 +65,7 @@ alias gral='git remote add lab'
 alias ggpol='git push origin $(git_current_branch); git push lab $(git_current_branch)'
 
 # Opens the github remote repo in browser
-alias remote='git_url=$(git remote get-url origin) && formatted_url=$(echo $git_url | sed "s/\.git$//" | sed "s/git@github.com:/https:\/\/github.com\//") && if [[ "$OSTYPE" == linux* ]]; then xdg-open "$formatted_url"; else open "$formatted_url"; fi'
+alias remote='git_url=$(git remote get-url origin) && formatted_url=$(echo $git_url | sed "s/\.git$//" | sed "s/git@github.com:/https:\/\/github.com\//") && open "$formatted_url"'
 
 ###### Rails
 # Opens rails server at port 5000
