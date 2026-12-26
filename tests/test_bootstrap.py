@@ -191,6 +191,8 @@ elif name == 'sha256sum':
     if os.environ.get('BAD_CHECKSUM') == '1': digest = '0' * 64
     print(digest + '  ' + args[0])
 elif name == 'install':
+    if args[-1] == str(pathlib.Path.home() / '.local/bin/lazygit'):
+        sys.exit(subprocess.call(['/usr/bin/install'] + args))
     assert args[-1] in ('/usr/local/bin/lazygit', '/usr/local/bin/csvlens')
     if args[-1].endswith('/csvlens'):
         assert pathlib.Path(args[-2]).read_bytes() == b'#!/bin/sh\necho csvlens\n'
@@ -236,7 +238,7 @@ class BootstrapTest(unittest.TestCase):
                         'apt-get', 'dpkg-query', 'curl', 'jq', 'sha256sum', 'shasum', 'install', 'grep', 'zsh',
                         'tldr', 'lazygit', 'csvlens', 'tmux', 'gpg', 'tig', 'tree', 'htop',
                         'sqlite3', 'exiftool', 'pkg-config', 'gh', 'chsh', 'wget',
-                        'defaults', 'osascript', 'gem', 'go', 'tic'):
+                        'defaults', 'osascript', 'gem', 'go', 'tic', 'flock'):
             (self.bin / command).symlink_to(dispatcher)
         tarball = self.work / 'lazygit.tar.gz'
         with tarfile.open(tarball, 'w:gz') as archive:
@@ -354,6 +356,8 @@ class BootstrapTest(unittest.TestCase):
             self.assertIn('pending', result.stdout)
             self.assertIn('Would generate', result.stdout)
             self.assertIn('Would install TPM', result.stdout)
+            self.assertEqual('Would restore missing Omarchy shell plugins' in result.stdout,
+                             platform == 'omarchy')
         self.assertEqual(snapshot(self.home), before)
         self.assert_no_mutations()
 
@@ -619,6 +623,13 @@ setup_login_shell
         self.assertTrue((self.home / '.oh-my-zsh/oh-my-zsh.sh').is_file())
         for plugin in ('zsh-autosuggestions', 'zsh-syntax-highlighting'):
             self.assertTrue((self.home / '.oh-my-zsh/custom/plugins' / plugin / '.git').is_dir())
+        plugin_id = 'ignibyte.stay-awake-sessions'
+        plugin_dir = self.home / '.config/omarchy/plugins' / plugin_id
+        self.assertTrue((plugin_dir / '.git').is_dir())
+        manifest = (self.template / 'omarchy/plugins.txt').read_text().splitlines()
+        _, url, revision = next(line.split() for line in manifest if line.startswith(plugin_id + ' '))
+        self.assertEqual((plugin_dir / '.mock-url').read_text(), url)
+        self.assertEqual((plugin_dir / '.mock-revision').read_text(), revision)
         calls = self.calls()
         syntax = ['zsh', ['-n', str(self.home / '.zshrc')]]
         startup = ['zsh', ['-ic', 'exit']]
@@ -729,6 +740,7 @@ setup_login_shell
     def test_full_debian_setup_existing_key_and_omarchy_setup(self):
         for platform in ('debian', 'omarchy'):
             with self.subTest(platform=platform):
+                self.env['MOCK_OMARCHY'] = '1' if platform == 'omarchy' else '0'
                 (self.home / '.ssh').mkdir(exist_ok=True)
                 (self.home / '.ssh/github_id_ed25519').write_text('original')
                 (self.home / '.bashrc').write_text('keep bash')
@@ -738,11 +750,22 @@ setup_login_shell
         calls = self.calls()
         self.assertIn(['apt-get', ['update']], calls)
         pacman_args = [args for command, args in calls if command == 'pacman' and args[0] != '-Q']
-        self.assertTrue(pacman_args)
+        self.assertNotIn('lazygit', pacman_args[0])
+        self.assertIn(['-R', '--noconfirm', 'lazygit'], pacman_args)
+        self.assertTrue((self.home / '.local/bin/lazygit').is_file())
         self.assertEqual(pacman_args[0][:3], ['-S', '--needed', '--noconfirm'])
         self.assertFalse(any(command == 'ssh-keygen' for command, _ in calls))
         self.assertTrue(any(command == 'ssh-add' and args == [str(self.home / '.ssh/github_id_ed25519')]
                             for command, args in calls))
+
+    def test_omarchy_preserves_updated_lazygit(self):
+        target = self.home / '.local/bin/lazygit'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('#!/bin/sh\necho updated\n')
+        target.chmod(0o755)
+        self.assert_success(self.run_script(LIBRARY + '\nplatform=omarchy; install_lazygit_binary\n'))
+        self.assertIn('updated', target.read_text())
+        self.assertFalse(any(command == 'curl' for command, _ in self.calls()))
 
     def test_lazygit_checksum_and_architecture(self):
         (self.bin / 'lazygit').unlink()
@@ -752,9 +775,9 @@ setup_login_shell
         self.assertIn('checksum verification failed', failed.stdout)
         self.assertFalse(any(command == 'install' for command, _ in self.calls()))
         self.assert_success(self.run_script(code, tty=True, env={'MOCK_ARCH': 'aarch64'}))
-        self.assertTrue(any('lazygit_0.66.2_linux_arm64.tar.gz' in arg for _, args in self.calls() for arg in args))
+        self.assertTrue(any('lazygit_0.68.0_linux_arm64.tar.gz' in arg for _, args in self.calls() for arg in args))
         downloads = [arg for name, args in self.calls() if name == 'curl' for arg in args if arg.startswith('https://')]
-        self.assertTrue(all('/v0.66.2/' in url and url.endswith('.tar.gz') for url in downloads))
+        self.assertTrue(all('/v0.68.0/' in url and url.endswith('.tar.gz') for url in downloads))
 
     def test_csvlens_fallback_architectures_and_cleanup(self):
         downloads = self.work / 'downloads'
@@ -1232,8 +1255,8 @@ install_packages
         (self.bin / 'tldr').unlink()
         expected = {
             'macos': 'git curl wget unzip zsh vim tealdeer lazygit tmux gnupg tig tree htop sqlite exiftool pkgconf gh jq ca-certificates csvlens',
-            'debian': 'git curl wget unzip zsh vim tealdeer tmux gnupg tig tree htop sqlite3 libimage-exiftool-perl pkg-config gh jq openssh-client ca-certificates xz-utils',
-            'omarchy': 'git curl wget unzip zsh vim tealdeer lazygit tmux gnupg tig tree htop sqlite perl-image-exiftool pkgconf github-cli jq openssh ca-certificates csvlens',
+            'debian': 'git curl wget unzip zsh vim tealdeer tmux gnupg tig tree htop sqlite3 libimage-exiftool-perl pkg-config gh jq openssh-client ca-certificates xz-utils net-tools',
+            'omarchy': 'git curl wget unzip zsh vim tealdeer lazygit tmux gnupg tig tree htop sqlite perl-image-exiftool pkgconf github-cli jq openssh ca-certificates csvlens net-tools',
         }
         for platform, packages in expected.items():
             result = self.run_script(LIBRARY + '\nplatform=' + platform + '; package_list; printf "%s\\n" "${packages[@]}"\n')
@@ -1258,7 +1281,7 @@ install_packages
                                 env=self.env, text=True, capture_output=True)
         self.assert_success(result)
         self.assertIn('SHELL=' + str(self.bin / 'zsh'), result.stdout)
-        self.assertIn("ll='ls -alh'", result.stdout)
+        self.assertIn("ll='ls -alF'", result.stdout)
         self.assertIn('SSH_KEY=github_id_ed25519', result.stdout)
         self.assertNotIn('no such file', result.stderr)
         self.assertNotIn('not found', result.stderr)

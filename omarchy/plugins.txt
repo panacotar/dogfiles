@@ -1,0 +1,3 @@
+# Manually added Git plugins. List each plugin ID, HTTPS URL, and commit.
+ignibyte.stay-awake-sessions https://github.com/Ignibyte/omarchy-stay-awake-sessions.git cd76229f8abe89ce39ed256f846b15cc6543d9d6
+vbrosseau.alttab https://github.com/c4software/hyprland-alttab.git bc49e65ab3819836a66cde7f792ac7336a266139

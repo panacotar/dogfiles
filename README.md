@@ -4,28 +4,25 @@
 curl -fsSL https://raw.githubusercontent.com/panacotar/dogfiles/master/bootstrap.sh | bash
 ```
 
-Preview without making changes:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/panacotar/dogfiles/master/bootstrap.sh | bash -s -- --dry-run
-```
+Preview without making changes by appending `-s -- --dry-run`. Use `wget -O- ` if curl is missing.
 
 Run as your normal user in an interactive terminal. The URLs require the script on `master`.
-Missing curl on Debian/Mint? Run first:
 
-```bash
-sudo apt-get update && sudo apt-get install -y curl ca-certificates
-```
+If neither downloader is installed, install `curl` for your system, then run the first command above.
+
+- **Omarchy (Arch Linux)** — `sudo pacman -S --needed curl ca-certificates`
+- **Debian, Ubuntu, or Linux Mint** — `sudo apt-get update && sudo apt-get install -y curl ca-certificates`
 
 ### What it sets up
 
 - Supports macOS, Debian/Ubuntu/Linux Mint, and already-installed Omarchy.
 - Clones to `~/code/darius/dogfiles`; preserves existing checkouts and local edits.
 - Installs common tools: Git, curl, wget, unzip, Zsh, Vim, tldr, Lazygit, csvlens, tmux, GPG, tig, tree, htop, SQLite, ExifTool, pkg-config, gh, and jq.
+- On Linux (including Omarchy), also installs OpenSSH and net-tools.
 - On all supported platforms, installs Oh My Zsh and its plugins, then makes Zsh the login shell.
 - Loads the GitHub SSH key into a shared agent, including on reruns with an existing key. Zsh reuses that agent and loads missing keys on terminal startup; encrypted keys need unlocking once per agent session.
 - Installs TPM and tmux plugins; links configs with backups and safe reruns.
-- On Omarchy, applies desktop/terminal configs with personal `conf/` configs taking priority.
+- On Omarchy, restores pinned shell plugins and applies desktop/terminal configs with personal `conf/` configs taking priority.
 
 If macOS opens the command-line tools installer, finish it and rerun bootstrap.
 Bootstrap updates the active/default tmux server so new panes and windows use Zsh.
@@ -41,8 +38,12 @@ Use `npm exec` or an explicit `./bin/COMMAND` for project tools. Alacritty allow
 OSC52 clipboard writes, but blocks clipboard reads by terminal applications.
 
 Code installed outside native package managers uses fixed commits in
-`scripts/sources.sh` and `conf/tmux.conf`. The standalone bootstrap keeps its
-Homebrew installer pin/checksum and Lazygit/csvlens versions/checksums near its package lists.
+`scripts/sources.sh`, `conf/tmux.conf`, and `omarchy/plugins.txt`. The standalone
+bootstrap keeps its Homebrew installer pin/checksum and Lazygit/csvlens
+versions/checksums near its package lists.
+On Omarchy, bootstrap installs a checksum-verified [Lazygit release](https://github.com/jesseduffield/lazygit#binary-releases)
+in `~/.local/bin` so Lazygit can update itself. Reruns preserve a working local
+binary. Once it runs, bootstrap removes the system-wide pacman package if present.
 For csvlens, bootstrap uses Homebrew on macOS and Pacman on Omarchy. On Debian-family
 systems it preserves an existing command, then prefers APT when available; otherwise
 it installs the pinned v0.15.1 binary with SHA-256 verification (x86_64 musl or ARM64 GNU).
@@ -153,6 +154,7 @@ hyprctl configerrors
 
 - Add `--include-monitors` to restore monitor settings; they are skipped by default.
 - Add new settings under `omarchy/config/` and list them in `omarchy/files.txt`.
+- Use the full `bash bootstrap.sh` on a new Omarchy machine to restore the Git plugins in [omarchy/plugins.txt](omarchy/plugins.txt). The config-only commands above apply the saved shell settings.
 - See the [restore guide](omarchy/RESTORE.md) for version requirements, themes, and undo steps.
 
 ## Development checks

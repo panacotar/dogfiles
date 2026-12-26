@@ -47,6 +47,10 @@ fi
 unalias rm 2>/dev/null
 [[ -f "$HOME/.custom_commands.sh" ]] && source "$HOME/.custom_commands.sh"
 [[ -f "$HOME/.aliases" ]] && source "$HOME/.aliases"
+if [[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/aliases" && -r /etc/os-release ]] &&
+    ( . /etc/os-release && [[ "$ID" == omarchy ]] ); then
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/aliases"
+fi
 
 typeset -U path
 # Project bin directories belong in explicit project commands (e.g. npm exec).

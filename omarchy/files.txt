@@ -1,5 +1,6 @@
 hypr/.luarc.json
 hypr/hyprland.lua
+hypr/hotcorners.lua
 hypr/autostart.lua
 hypr/bindings.lua
 hypr/input.lua
@@ -7,6 +8,7 @@ hypr/looknfeel.lua
 hypr/monitors.lua
 hypr/hyprsunset.conf
 hypr/xdph.conf
+omarchy/aliases
 omarchy/shell.json
 omarchy/extensions/omarchy-menu.jsonc
 omarchy/branding/about.txt
