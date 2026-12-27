@@ -59,6 +59,21 @@
 -- Use macOS-style natural scrolling on both the mouse and touchpad.
 hl.config({ input = { natural_scroll = true, touchpad = { natural_scroll = true } } })
 
+-- Use conventional mouse scrolling only while War Thunder has focus.
+-- Its window class changes from "Loading..." to "War Thunder (Vulkan, 64bit) ...".
+local warThunderFocused = false
+local function updateMouseScroll()
+  local window = hl.get_active_window()
+  local focused = window ~= nil and window.class:find("War Thunder (", 1, true) == 1
+  if focused == warThunderFocused then return end
+  warThunderFocused = focused
+  hl.config({ input = { natural_scroll = not focused } })
+end
+
+hl.on("window.active", updateMouseScroll)
+hl.on("window.class", updateMouseScroll)
+hl.on("config.reloaded", updateMouseScroll)
+
 -- Keep keyboard focus on the selected window when moving the pointer.
 hl.config({ input = { follow_mouse = 2, float_switch_override_focus = 0 } })
 

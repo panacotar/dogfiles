@@ -91,6 +91,19 @@
       ]
     }
   },
+  "dock": {
+    "pinned": [
+      "folio",
+      "omarchy-browser",
+      "omarchy-terminal",
+      "omarchy-agent",
+      "omacalc",
+      "omawrite",
+      "cliamp",
+      "Game Vibes",
+      "warthunder-launcher"
+    ]
+  },
   "plugins": [
     {
       "id": "vbrosseau.alttab"

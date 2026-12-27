@@ -5,7 +5,15 @@
 - Preferred theme: `lupine` (light; updated 2026-10-29)
 - Desktop shortcut: Super + Shift + A launches `codex-desktop` (package `openai-codex-desktop`).
 - Touchpad: natural scrolling enabled.
-- Monitor settings: automatic preferred output/mode/scale, with `GDK_SCALE=2`.
+- Both displays use 150% scaling. The Samsung 4K display sits left of the
+  1080p laptop. Other outputs default to 200%. GTK uses `GDK_SCALE=2`.
+
+Run `bash omarchy/install.sh --include-monitors` from the repository root
+to restore this layout. The default install skips it. Check the connector
+names with `hyprctl monitors all` before restoring on different hardware.
+Edit `omarchy/config/hypr/monitors.lua` to save changes in Git. The Omarchy
+monitor panel saves overrides separately in `~/.local/state/omarchy/monitors/settings`.
+Those overrides take priority and are outside this backup.
 
 Install Omarchy before applying these files. They use Omarchy's Lua-based
 Hyprland configuration and installed helpers; they are not standalone Hyprland
