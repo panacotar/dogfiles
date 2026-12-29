@@ -101,3 +101,27 @@ end
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
+
+-- Borderless games can cover the monitor without asking Hyprland for fullscreen.
+-- Check after mapping so smaller launchers and dialogs keep their normal size.
+local function fullscreen_game(window)
+  if not window or not window.mapped or not window.floating or window.fullscreen ~= 0 then return end
+  if not o.has_tag(window, "game") and not window.class:match("^War Thunder %(") then return end
+
+  local monitor = window.monitor
+  if not monitor then return end
+  local width = math.floor(monitor.width / monitor.scale + 0.5)
+  local height = math.floor(monitor.height / monitor.scale + 0.5)
+  if window.size.x >= width and window.size.y >= height then
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = window }))
+  end
+end
+
+local function check_game_on_open(window)
+  if not window or not (o.has_tag(window, "game") or window.class:match("^War Thunder %(")) then return end
+  local selector = "address:" .. window.address
+  hl.timer(function() fullscreen_game(hl.get_window(selector)) end, { type = "oneshot", timeout = 350 })
+end
+
+hl.on("window.open", check_game_on_open)
+hl.on("window.class", check_game_on_open)

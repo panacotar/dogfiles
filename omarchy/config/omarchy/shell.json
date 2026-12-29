@@ -88,6 +88,13 @@
         {
           "id": "omarchy.power"
         }
+      ],
+      "centerBegin": [],
+      "centerEnd": [],
+      "tray": [
+        {
+          "id": "superwhisper.panel"
+        }
       ]
     }
   },

@@ -89,7 +89,7 @@ do
     order = nil
   end
 
-  o.rebind("ALT + GRAVE", "Cycle recent windows", function() cycle_windows(1) end)
+  -- o.rebind("ALT + GRAVE", "Cycle recent windows", function() cycle_windows(1) end)
   o.rebind("ALT + SHIFT + GRAVE", "Cycle recent windows backward", function() cycle_windows(-1) end)
   -- Observe release even after Tab or Shift has been pressed, without consuming Alt.
   local release = { release = true, transparent = true, ignore_mods = true, non_consuming = true }
